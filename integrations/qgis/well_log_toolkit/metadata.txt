@@ -1,0 +1,12 @@
+[general]
+name=Well Log Toolkit
+qgisMinimumVersion=3.22
+description=Load Well Log Toolkit layers into QGIS from a running OGC API - Features service or from the local Python package.
+version=0.1.0
+author=Michele Vittorio
+email=362507641+mvittorio-dev@users.noreply.github.com
+about=Adds a menu under Plugins > Well Log Toolkit. "Connect to service" adds every collection of a welllog OGC API - Features service as a live layer (OAPIF provider). "Build layers locally" runs the welllog package in QGIS's Python and adds the results as temporary GeoJSON layers.
+tracker=https://github.com/mvittorio-dev/well-log-toolkit/issues
+repository=https://github.com/mvittorio-dev/well-log-toolkit
+tags=oil and gas,ogc api,geojson
+experimental=True

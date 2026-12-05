@@ -1,0 +1,10 @@
+{
+  "id": "well-log-toolkit",
+  "name": "Well Log Toolkit",
+  "version": "0.1.0",
+  "description": "Load Well Log Toolkit layers from a welllog OGC API - Features service or a GeoJSON URL.",
+  "entry": "index.js",
+  "engines": [
+    "maplibre"
+  ]
+}

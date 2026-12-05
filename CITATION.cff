@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "well-log-toolkit: Open-source well-log reading, QC, petrophysical interpretation (shale volume, porosity, Archie water saturation, Pickett plot, net pay) and machine-learning facies and curve prediction with blind-well validation"
+authors:
+  - family-names: Vittorio
+    given-names: Michele
+    orcid: "https://orcid.org/0000-0002-4980-8452"
+version: 0.1.0
+date-released: "2026-12-05"
+license: MIT
+repository-code: "https://github.com/mvittorio-dev/well-log-toolkit"
+keywords: ["well-logs", "petrophysics", "las", "formation-evaluation", "machine-learning", "geoscience", "oil-and-gas", "facies-classification"]

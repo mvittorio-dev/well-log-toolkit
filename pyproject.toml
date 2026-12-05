@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "well-log-toolkit"
+version = "0.1.0"
+description = "Read LAS well logs, run QC and petrophysics (Vsh, porosity, Archie Sw, Pickett, net pay) and blind-well ML facies prediction, with GIS layers"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Michele Vittorio"}]
+requires-python = ">=3.10"
+keywords = ["well-logs", "petrophysics", "las", "formation-evaluation", "machine-learning", "geoscience", "oil-and-gas", "facies-classification"]
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scikit-learn>=1.3",
+  "matplotlib>=3.7",
+  "lasio>=0.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "fastapi>=0.110", "httpx>=0.27"]
+server = ["fastapi>=0.110", "uvicorn>=0.29"]
+gis = ["geopandas>=0.14", "pyarrow>=14"]
+
+[project.scripts]
+welllog = "welllog.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mvittorio-dev/well-log-toolkit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
