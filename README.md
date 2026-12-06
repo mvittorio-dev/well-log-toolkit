@@ -64,13 +64,13 @@ Wells whose LAS header has no LAT/LON are left off the map and listed in the lay
 
 ## References
 
-- Archie, G. E. (1942). The electrical resistivity log as an aid in determining some reservoir characteristics. *Transactions of the AIME*, 146, 54–62. https://doi.org/10.2118/942054-G
+- Archie, G. E. (1942). The electrical resistivity log as an aid in determining some reservoir characteristics. *Transactions of the AIME*, 146(1), 54–62. https://doi.org/10.2118/942054-G
   The water-saturation equation in `petro.sw_archie` and the basis of the Pickett plot.
 - Asquith, G., & Krygowski, D. (2004). *Basic Well Log Analysis* (2nd ed., AAPG Methods in Exploration 16). American Association of Petroleum Geologists.
   The standard textbook source for the shale-volume (including the Larionov curves), porosity, saturation and cutoff methods implemented here.
 - Wyllie, M. R. J., Gregory, A. R., & Gardner, L. W. (1956). Elastic wave velocities in heterogeneous and porous media. *Geophysics*, 21(1), 41–70. https://doi.org/10.1190/1.1438217
   The time-average equation behind `petro.phi_sonic_wyllie`.
-- Pickett, G. R. (1966). A review of current techniques for determination of water saturation from logs. *Journal of Petroleum Technology*, 18(11), 1425–1435.
+- Pickett, G. R. (1966). A review of current techniques for determination of water saturation from logs. *Journal of Petroleum Technology*, 18(11), 1425–1433. https://doi.org/10.2118/1446-PA
   The log-log resistivity-porosity plot used by `pickett_fit` to estimate `m` and `a·Rw` from the logs.
 - Hall, B. (2016). Facies classification using machine learning. *The Leading Edge*, 35(10), 906–909. https://doi.org/10.1190/tle35100906.1
   The open tutorial and contest that set the blind-well evaluation practice `ml.py` follows, and a realistic benchmark for facies accuracy on real wells.
