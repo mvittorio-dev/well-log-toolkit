@@ -1,9 +1,14 @@
 """Map layer for ArcGIS Pro, QGIS and GeoLibre: wells with a petrophysical summary.
 
-Point ``WELLLOG_DATA`` (or ``data_dir``) at a folder of LAS files whose headers carry LAT
-and LON. Interpretation parameters can go in ``params.json`` in that folder (keys of
-``petro.Params``). Without a folder, the synthetic demo field is served and flagged.
-Wells without coordinates are skipped and listed in the layer's ``skipped`` member.
+Point ``WELLLOG_DATA`` (or ``data_dir``) at a folder of LAS files with a location in the
+header (LAT / LON, or projected X / Y with a CRS; see ``io.read_las``). Interpretation
+parameters can go in ``params.json`` in that folder (keys of ``petro.Params``). Without a
+folder, the synthetic demo field is served and flagged. Wells without coordinates are
+skipped and listed in the layer's ``skipped`` member.
+
+This is the live, single-layer view used by the OGC API service. For the full link between
+logs and GIS (wells plus zones, tops and depth samples related by ``well_id``, and paths to
+the LAS file and composite log picture) use ``gis_package.build_package``.
 """
 from __future__ import annotations
 
@@ -11,9 +16,10 @@ import json
 import os
 import pathlib
 
+from .gis_package import REQUIRED, well_record
 from .gisio import point_features
 from .io import read_las
-from .petro import Params, interpret, zone_summary
+from .petro import Params, interpret
 from .qc import clean
 from . import synthetic
 
@@ -39,16 +45,9 @@ def build_layer(layer_id: str = "wells", data_dir=None) -> dict:
     for w in wells:
         if w.lon is None or w.lat is None:
             skipped.append(w.name); continue
-        need = {"GR", "RHOB", "RT"} - set(w.data.columns)
-        rec = {"well": w.name, "uwi": w.uwi, "lon": w.lon, "lat": w.lat, "depth_unit": w.depth_unit,
-               "top": float(w.data.index.min()), "base": float(w.data.index.max()),
-               "curves": ",".join(w.data.columns), "synthetic": synth}
-        if not need:
-            s = zone_summary(interpret(clean(w.data), params)).iloc[0]
-            rec.update({k: (None if s[k] != s[k] else round(float(s[k]), 4))
-                        for k in ("gross", "net_reservoir", "net_pay", "ntg", "phi_pay", "sw_pay", "hphih")})
-        else:
-            rec["note"] = "missing curves: " + ",".join(sorted(need))
+        res = None if REQUIRED - set(w.data.columns) else interpret(clean(w.data), params)
+        rec = well_record(w, res, synth)
+        rec.update(well=w.name, top=rec["md_top"], base=rec["md_base"])
         recs.append(rec)
     fc = point_features(recs, id_field="well")
     fc["skipped"] = skipped

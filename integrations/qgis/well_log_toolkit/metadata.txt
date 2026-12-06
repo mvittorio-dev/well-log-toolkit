@@ -1,11 +1,11 @@
 [general]
 name=Well Log Toolkit
 qgisMinimumVersion=3.22
-description=Load Well Log Toolkit layers into QGIS from a running OGC API - Features service or from the local Python package.
+description=Load Well Log Toolkit layers into QGIS: a well package (GeoPackage with wells related to zones, tops and log samples), a running OGC API - Features service, or the local Python package.
 version=0.1.0
 author=Michele Vittorio
 email=362507641+mvittorio-dev@users.noreply.github.com
-about=Adds a menu under Plugins > Well Log Toolkit. "Connect to service" adds every collection of a welllog OGC API - Features service as a live layer (OAPIF provider). "Build layers locally" runs the welllog package in QGIS's Python and adds the results as temporary GeoJSON layers.
+about=Adds a menu under Plugins > Well Log Toolkit. "Open well package" loads a GeoPackage written by welllog package (wells layer plus zones, tops and log samples tables), relates the tables to the wells by well_id, and adds actions and a map tip that open each well's composite log picture and LAS file. "Connect to service" adds every collection of a welllog OGC API - Features service as a live layer (OAPIF provider). "Build layers locally" runs the welllog package in QGIS's Python and adds the results as temporary GeoJSON layers.
 tracker=https://github.com/mvittorio-dev/well-log-toolkit/issues
 repository=https://github.com/mvittorio-dev/well-log-toolkit
 tags=oil and gas,ogc api,geojson

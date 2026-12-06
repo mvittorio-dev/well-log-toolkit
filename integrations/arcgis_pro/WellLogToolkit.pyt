@@ -9,6 +9,10 @@ Tools
   Well Log Toolkit OGC API - Features service (``welllog serve``) into feature classes.
 * Build Layers Locally: runs the welllog package inside ArcGIS Pro's Python environment
   (clone the environment, then ``pip install`` this repository) and writes feature classes.
+* Import Well Package: copies a GeoPackage written by ``welllog package`` (wells layer plus
+  zones, tops and log_samples tables) into a file geodatabase, creates one-to-many
+  relationship classes on well_id (pop-ups then list a well's zones, tops and samples), and
+  optionally attaches each well's composite log picture so it shows in the pop-up.
 
 Note: ArcGIS Pro can also connect to the service directly, without this toolbox:
 Insert > Connections > Server > New OGC API Server. The toolbox is useful when you want
@@ -69,7 +73,7 @@ class Toolbox:
     def __init__(self):
         self.label = "Well Log Toolkit"
         self.alias = "welllog"
-        self.tools = [AddLayersFromService, BuildLayersLocally]
+        self.tools = [ImportWellPackage, AddLayersFromService, BuildLayersLocally]
 
 
 def _layer_param():
@@ -134,3 +138,48 @@ class BuildLayersLocally:
             out = os.path.join(ws, arcpy.ValidateTableName(layer["id"], ws))
             _add_to_map(_to_feature_class(fc, out, layer["geometry"]))
             messages.addMessage(f"{layer['title']}: {len(fc['features'])} features -> {out}")
+
+
+class ImportWellPackage:
+    """GeoPackage from ``welllog package`` -> file geodatabase with relationship classes.
+
+    Relationship classes and attachments need both sides in the same geodatabase, so the
+    layers are copied first (Export Features / Export Table, ArcGIS Pro 3.0 or later).
+    """
+    CHILDREN = ("zones", "tops", "log_samples")
+
+    def __init__(self):
+        self.label = "Import Well Package"
+        self.description = ("Copy a welllog GeoPackage into a file geodatabase, relate zones, tops and "
+                            "log samples to wells by well_id, and attach composite log pictures.")
+
+    def getParameterInfo(self):
+        gpkg = arcpy.Parameter(displayName="Well package (.gpkg)", name="gpkg", datatype="DEFile",
+                               parameterType="Required", direction="Input")
+        gpkg.filter.list = ["gpkg"]
+        attach = arcpy.Parameter(displayName="Attach composite log pictures", name="attach",
+                                 datatype="GPBoolean", parameterType="Optional", direction="Input")
+        attach.value = True
+        return [gpkg, _workspace_param(), attach]
+
+    def execute(self, parameters, messages):
+        gpkg, ws, attach = parameters[0].valueAsText, parameters[1].valueAsText, parameters[2].value
+        folder = os.path.dirname(os.path.abspath(gpkg))
+        wells = os.path.join(ws, arcpy.ValidateTableName("wells", ws))
+        arcpy.conversion.ExportFeatures(os.path.join(gpkg, "main.wells"), wells)
+        for child in self.CHILDREN:
+            src = os.path.join(gpkg, "main." + child)
+            if not arcpy.Exists(src):
+                continue
+            out = os.path.join(ws, arcpy.ValidateTableName(child, ws))
+            arcpy.conversion.ExportTable(src, out)
+            arcpy.management.CreateRelationshipClass(
+                wells, out, os.path.join(ws, f"wells_{child}"), "SIMPLE", child, "well",
+                "NONE", "ONE_TO_MANY", "NONE", "well_id", "well_id")
+            messages.addMessage(f"related {child} to wells on well_id")
+        if attach and "log_png" in [f.name for f in arcpy.ListFields(wells)]:
+            arcpy.management.EnableAttachments(wells)
+            # match table = the wells layer itself; paths in log_png are relative to the .gpkg folder
+            arcpy.management.AddAttachments(wells, "well_id", wells, "well_id", "log_png", folder)
+            messages.addMessage("attached composite log pictures (pop-up > Attachments)")
+        _add_to_map(wells)

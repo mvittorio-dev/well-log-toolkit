@@ -18,7 +18,7 @@ core, water samples and local practice, and record them with the results.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -98,11 +98,20 @@ class Params:
     vsh_cut: float = 0.4      # net reservoir: Vsh <= cut and phi >= cut
     phi_cut: float = 0.08
     sw_cut: float = 0.6       # net pay: also Sw <= cut
+    gr_pct: tuple | None = None   # e.g. (5, 95): take gr_clean / gr_shale from each well's
+                                  # GR percentiles instead of the fixed values above
 
 
 def interpret(df: pd.DataFrame, p: Params = Params()) -> pd.DataFrame:
-    """Add VSH, PHID, PHIE, SW, GAS_FLAG, RES (net reservoir) and PAY flags."""
+    """Add VSH, PHID, PHIE, SW, GAS_FLAG, RES (net reservoir) and PAY flags.
+
+    With ``p.gr_pct`` set, the GR baselines are the given percentiles of this well's GR over
+    the interval passed in; the values used are stored in ``out.attrs["params"]``.
+    """
     out = df.copy()
+    if p.gr_pct is not None and out["GR"].notna().sum() > 10:
+        lo, hi = np.nanpercentile(out["GR"], list(p.gr_pct))
+        p = replace(p, gr_clean=round(float(lo), 2), gr_shale=round(float(hi), 2))
     out["VSH"] = vsh_from_gr(out["GR"], p.gr_clean, p.gr_shale, p.vsh_method)
     out["PHID"] = phi_density(out["RHOB"], p.rho_ma, p.rho_fl)
     if "NPHI" in out:
