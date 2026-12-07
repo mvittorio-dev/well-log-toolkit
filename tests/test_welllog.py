@@ -220,3 +220,23 @@ def test_cli_package(tmp_path, capsys):
         write_las(w, tmp_path / f"{w.name}.las")
     main(["package", str(tmp_path), "--out", str(tmp_path / "out" / "wells.gpkg"), "--sample-every", "10"])
     assert (tmp_path / "out" / "wells.gpkg").exists() and "log_samples" in capsys.readouterr().out
+
+
+def test_gr_baselines_must_differ():
+    import pytest
+    from welllog.petro import Params, interpret
+    from welllog.synthetic import make_well
+    w, _ = make_well()
+    with pytest.raises(ValueError, match="gr_shale"):
+        interpret(w.data, Params(gr_clean=50, gr_shale=50))
+    with pytest.raises(ValueError, match="percentiles"):
+        interpret(w.data.assign(GR=60.0), Params(gr_pct=(5, 95)))
+
+
+def test_missing_curves_named():
+    import pytest
+    from welllog.petro import interpret
+    from welllog.synthetic import make_well
+    w, _ = make_well()
+    with pytest.raises(ValueError, match="RHOB"):
+        interpret(w.data.drop(columns="RHOB"))

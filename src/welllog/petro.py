@@ -28,6 +28,8 @@ MATRIX_DT = {"sandstone": 55.5, "limestone": 47.5, "dolomite": 43.5}   # us/ft
 
 
 def gr_index(gr, gr_clean, gr_shale):
+    if not gr_shale > gr_clean:
+        raise ValueError(f"gr_shale ({gr_shale}) must be greater than gr_clean ({gr_clean})")
     return np.clip((np.asarray(gr, float) - gr_clean) / (gr_shale - gr_clean), 0, 1)
 
 
@@ -108,9 +110,16 @@ def interpret(df: pd.DataFrame, p: Params = Params()) -> pd.DataFrame:
     With ``p.gr_pct`` set, the GR baselines are the given percentiles of this well's GR over
     the interval passed in; the values used are stored in ``out.attrs["params"]``.
     """
+    missing = [c for c in ("GR", "RHOB", "RT") if c not in df]
+    if missing:
+        raise ValueError(f"interpret needs the curves {missing}; check the mnemonic mapping "
+                         "(io.standardize) or supply them")
     out = df.copy()
     if p.gr_pct is not None and out["GR"].notna().sum() > 10:
         lo, hi = np.nanpercentile(out["GR"], list(p.gr_pct))
+        if not hi > lo:
+            raise ValueError(f"GR percentiles {p.gr_pct} are equal ({lo:.1f}); the GR curve has no "
+                             "clean-shale contrast here, so set gr_clean and gr_shale by hand")
         p = replace(p, gr_clean=round(float(lo), 2), gr_shale=round(float(hi), 2))
     out["VSH"] = vsh_from_gr(out["GR"], p.gr_clean, p.gr_shale, p.vsh_method)
     out["PHID"] = phi_density(out["RHOB"], p.rho_ma, p.rho_fl)
