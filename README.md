@@ -157,6 +157,10 @@ GeoPackage above. Wells whose LAS file has no usable location are left off the m
 - The ML models learn whatever facies scheme you train them on. Scores on held-out wells are the only ones worth quoting.
 - Location: wells are placed at one point (the header location). The package does not compute well paths from deviation surveys; it uses position curves when the file has them. LAT/LON converted from projected coordinates use pyproj's default datum transformation (a few metres for ED50 to WGS 84).
 
+## Learning with this repo
+
+If you are studying petrophysics or machine learning on wells, this repo doubles as a course module: what each log measures, how sensitive net pay is to Archie's parameters, log quality control, and why facies models must be tested on unseen wells (with real North Sea data). The questions and exercises are in [LEARNING.md](LEARNING.md), with answer sketches you can open after trying them. Corrections and better answers are welcome.
+
 ## References
 
 - Archie, G. E. (1942). The electrical resistivity log as an aid in determining some reservoir characteristics. *Transactions of the AIME*, 146(1), 54–62. https://doi.org/10.2118/942054-G
